@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ordem Explicada · Entenda e simule um bloqueio judicial</title>
+<style>
+:root{color-scheme:light;--bg:#faf7f2;--card:#fff;--tx:#1b2238;--w:#6e2233;--soft:#f0e7db;--ln:#d9cdbd;--on:#fff}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#17151a;--card:#211e24;--tx:#eee8df;--w:#e3a3ad;--soft:#2b262e;--ln:#4a424d;--on:#2a0d14}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.6 Georgia,serif}
+header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding:16px 5%;border-bottom:2px solid var(--w)}
+header b{font-size:28px}nav a{margin-right:16px;color:var(--w);white-space:nowrap}
+.hero{display:flex;flex-wrap:wrap;align-items:flex-end;background:var(--soft)}
+.hero div{flex:1 1 420px;padding:32px 5%}.hero img{flex:1 1 420px;width:50%;max-width:100%}
+h1{font-size:clamp(30px,4vw,46px);line-height:1.15;margin:0 0 16px}
+section{padding:32px 5% 8px;max-width:1150px;margin:auto}
+h2{border-bottom:2px solid var(--w)}
+.grid{display:flex;flex-wrap:wrap;gap:16px}.box{flex:1 1 280px;background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:20px}
+button,.btn{font:inherit;cursor:pointer;border:1px solid var(--w);background:var(--card);color:var(--tx);border-radius:24px;padding:10px 20px;text-decoration:none;display:inline-block}
+.btn,button[aria-pressed=true]{background:var(--w);color:var(--on)}
+.row{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--ln);padding:6px 0}
+#alerta{background:var(--soft);border-left:5px solid var(--w);padding:14px;font-weight:bold}
+fieldset{border:1px solid var(--ln);border-radius:12px;margin:0 0 16px;background:var(--card)}label{display:block;padding:4px 0}
+footer{padding:24px 5%;border-top:2px solid var(--w);margin-top:32px;font-size:14px}
+</style>
+</head>
+<body>
+<header><div><b>⚖ Ordem Explicada</b><br>Entenda e simule um bloqueio judicial</div>
+<nav><a href="#aprenda">Aprenda</a><a href="#simule">Simule</a><a href="#quiz">Quiz</a><a href="#sobre">Sobre</a></nav></header>
+<div class="hero"><div><h1>Quando a Justiça determina, o que acontece no banco?</h1><p>Um guia interativo sobre o caminho de uma ordem judicial de bloqueio de valores.</p><a class="btn" href="#aprenda">Começar a jornada →</a></div><img src="predio.png" alt="Ilustração de um tribunal com colunas"></div>
+
+<section id="aprenda"><h2>O que é um ofício judicial?</h2>
+<p>É um documento em que o juiz manda alguém fazer alguma coisa. Nos casos daqui, quem precisa cumprir é o banco.</p>
+<h3>O caminho da ordem</h3>
+<ol><li>Alguém cobra uma dívida, ou existe uma investigação.</li><li>O juiz decide bloquear um valor.</li><li>A ordem chega ao banco, em geral pelo Sisbajud, o sistema que liga a Justiça aos bancos.</li><li>O banco bloqueia, só até o valor pedido, e responde quanto conseguiu.</li><li>O juiz manda liberar o dinheiro ou transferir para uma conta judicial.</li><li>O banco faz a movimentação conforme a ordem.</li></ol>
+<h3>Exemplos</h3><div class="grid">
+<div class="box"><b>Loja que não recebeu</b><br>Um móvel não foi pago, a loja entrou na Justiça e a dívida não foi quitada.</div>
+<div class="box"><b>Pensão atrasada</b><br>O juiz manda separar o valor devido a quem tem direito à pensão.</div>
+<div class="box"><b>Suspeita de golpe</b><br>Durante a investigação, o juiz segura o dinheiro para ele não sumir.</div></div></section>
+
+<section id="simule"><h2>Simule: uma ordem chegou ao banco</h2>
+<p id="casos"></p><p id="alerta" role="status"></p>
+<div class="grid"><div class="box"><b>Ordem recebida (fictícia)</b><p id="ordem"></p></div><div class="box"><b>Cálculo</b><div id="calc"></div></div><div class="box"><b>Minuta de resposta</b><p id="minuta"></p><button id="ok">Aprovar e registrar</button></div></div>
+<h3>Histórico <span id="id"></span></h3><ol id="log"></ol>
+<p><small>Regra simplificada: usa primeiro o saldo e depois o CDB, sem impostos. Na vida real há proteções legais e outras regras que esta simulação não considera.</small></p></section>
+
+<section id="quiz"><h2>Teste seus conhecimentos</h2><div id="perguntas"></div><button id="corrigir">Ver resultado</button><p id="nota" role="status"></p></section>
+
+<section id="sobre"><h2>Sobre</h2><p>Projeto educativo criado por Ana Caroline Mendes. Todos os casos, nomes e valores são fictícios. Não é um sistema oficial nem substitui orientação jurídica.</p></section>
+<footer>Ilustração gerada por IA (OpenAI).</footer>
+<script>
+const $=i=>document.getElementById(i);
+const R=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const casos=[{n:'Resgate necessário',v:18500,s:6200,c:15000},{n:'Saldo suficiente',v:3000,s:8000,c:5000},{n:'Cumprimento parcial',v:40000,s:4000,c:10000}];
+function abrir(i){
+ const x=casos[i],s=Math.min(x.v,x.s),c=Math.min(x.v-s,x.c),f=x.v-s-c;
+ [...$('casos').children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+ $('ordem').textContent=`Bloquear e transferir para conta judicial ${R(x.v)} do Cliente Exemplo ${i+1}. Prazo da simulação: 5 dias úteis.`;
+ $('alerta').textContent=f?`Saldo e CDB não bastam: faltam ${R(f)}. Cumprimento parcial.`:c?`Saldo insuficiente: é preciso resgatar ${R(c)} do CDB.`:'O saldo em conta cobre toda a ordem.';
+ $('calc').innerHTML=[['Valor da ordem',x.v],['Saldo em conta',x.s],['CDB disponível',x.c],['Usado do saldo',s],['Resgatado do CDB',c],['Não atendido',f]].map(([a,v])=>`<div class="row"><span>${a}</span><b>${R(v)}</b></div>`).join('');
+ $('minuta').textContent=`Informamos que foi possível separar ${R(s+c)}: ${R(s)} do saldo e ${R(c)} de CDB.`+(f?` Não foi atendido o valor de ${R(f)}.`:' Valor integral da ordem.');
+ $('id').textContent='· OJ-SIM-000'+(i+1);
+ $('log').innerHTML='<li>Ordem recebida</li><li>Saldos consultados</li><li>Cálculo feito</li><li>Aguardando aprovação</li>';
+ $('ok').disabled=false;
+}
+casos.forEach((x,i)=>{const b=document.createElement('button');b.textContent=`Ordem ${i+1}: ${x.n}`;b.onclick=()=>abrir(i);$('casos').append(b,' ')});
+$('ok').onclick=()=>{$('log').insertAdjacentHTML('beforeend','<li>Aprovado e registrado (simulação)</li>');$('ok').disabled=true};
+abrir(0);
+// a primeira opção de cada lista é a correta; a ordem é rotacionada na tela
+const q=[['Quem determina o bloqueio judicial?','O juiz','A loja','O gerente do banco'],
+['Qual sistema costuma levar a ordem aos bancos?','Sisbajud','Pix','Serasa'],
+['A conta tem mais dinheiro que o valor da ordem. O que se bloqueia?','Só o valor pedido','Todo o saldo','Nada'],
+['Bloquear o dinheiro significa:','Deixá-lo parado','Entregá-lo na hora ao credor','Encerrar a conta'],
+['Para onde o juiz pode mandar transferir o valor?','Para uma conta judicial','Para a conta do atendente','Para a loja, sem decisão']];
+q.forEach(([p,...o],i)=>{const k=i%3;$('perguntas').insertAdjacentHTML('beforeend',`<fieldset><legend>${i+1}. ${p}</legend>`+[0,1,2].map(j=>(j+k)%3).map(n=>`<label><input type="radio" name="q${i}" value="${n}"> ${o[n]}</label>`).join('')+'</fieldset>')});
+$('corrigir').onclick=()=>{let a=0,v=0;q.forEach((p,i)=>{const m=document.querySelector(`[name=q${i}]:checked`);if(!m)v++;else if(m.value==='0')a++});$('nota').textContent=v?`Responda todas: faltam ${v}.`:`Você acertou ${a} de ${q.length}.`};
+</script>
+</body>
+</html>
